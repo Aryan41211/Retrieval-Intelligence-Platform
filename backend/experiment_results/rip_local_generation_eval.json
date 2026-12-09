@@ -1,0 +1,399 @@
+{
+  "experiment_id": "rip_local_gen_eval_20261209_091533",
+  "timestamp": "2026-12-09T09:15:33.756320+00:00",
+  "model": "gemma3:12b",
+  "provider": "ollama (local)",
+  "n_queries": 20,
+  "aggregate_metrics": {
+    "faithfulness": 0.95,
+    "answer_relevancy": 0.7659,
+    "context_precision": 1.0,
+    "context_recall": 0.7667,
+    "citation_precision": 0.0,
+    "citation_coverage": 0.0,
+    "unsupported_claim_rate": 0.05
+  },
+  "avg_generation_latency_ms": 9947.0,
+  "per_sample": [
+    {
+      "query_id": "rag-eval-001",
+      "question": "What is machine learning?",
+      "ground_truth": "Machine learning is a subset of artificial intelligence that enables systems to learn and improve from experience without being explicitly programmed. It uses algorithms to analyze data, identify patterns, and make decisions with minimal human intervention.",
+      "answer": "Machine learning is a branch of artificial intelligence (AI) and computer science which focuses on the use of data and algorithms to imitate the way humans learn, gradually improving its accuracy.",
+      "contexts": [
+        "Machine learning is a branch of artificial intelligence (AI) and computer science which focuses on the use of data and algorithms to imitate the way humans learn, gradually improving its accuracy."
+      ],
+      "metrics": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.8524,
+        "context_precision": 1.0,
+        "context_recall": 0.5,
+        "citation_precision": 0.0,
+        "citation_coverage": 0.0,
+        "unsupported_claim_rate": 0.0
+      },
+      "generation_latency_ms": 39032
+    },
+    {
+      "query_id": "rag-eval-002",
+      "question": "How does FAISS vector search work?",
+      "ground_truth": "FAISS (Facebook AI Similarity Search) is a library for efficient similarity search and clustering of dense vectors. It uses various indexing methods like IVF (Inverted File Index) and HNSW (Hierarchical Navigable Small World) to quickly find nearest neighbors in high-dimensional spaces without exhaustive search.",
+      "answer": "According to the provided context, FAISS contains algorithms that search in sets of vectors of any size.",
+      "contexts": [
+        "FAISS is a library for efficient similarity search and clustering of dense vectors. It contains algorithms that search in sets of vectors of any size, up to ones that possibly do not fit in RAM."
+      ],
+      "metrics": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.7511,
+        "context_precision": 1.0,
+        "context_recall": 0.5,
+        "citation_precision": 0.0,
+        "citation_coverage": 0.0,
+        "unsupported_claim_rate": 0.0
+      },
+      "generation_latency_ms": 7035
+    },
+    {
+      "query_id": "rag-eval-003",
+      "question": "What is Retrieval-Augmented Generation (RAG)?",
+      "ground_truth": "Retrieval-Augmented Generation (RAG) is an AI framework that retrieves relevant documents from an external knowledge source to ground large language model responses, reducing hallucinations and improving factual accuracy by providing relevant context to the LLM before generation.",
+      "answer": "Retrieval-Augmented Generation (RAG) is the process of optimizing the output of a large language model by referencing an authoritative knowledge base outside of its training data sources before generating a response.",
+      "contexts": [
+        "Retrieval-Augmented Generation (RAG) is the process of optimizing the output of a large language model by referencing an authoritative knowledge base outside of its training data sources before generating a response."
+      ],
+      "metrics": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.7881,
+        "context_precision": 1.0,
+        "context_recall": 1.0,
+        "citation_precision": 0.0,
+        "citation_coverage": 0.0,
+        "unsupported_claim_rate": 0.0
+      },
+      "generation_latency_ms": 11502
+    },
+    {
+      "query_id": "rag-eval-004",
+      "question": "What is BM25 in information retrieval?",
+      "ground_truth": "BM25 is a ranking function used by search engines to estimate the relevance of documents to a given search query. It is based on the probabilistic retrieval framework and considers term frequency, inverse document frequency, and document length normalization.",
+      "answer": "BM25 is a ranking function used by search engines to estimate the relevance of documents to a given search query.",
+      "contexts": [
+        "BM25 is a ranking function used by search engines to estimate the relevance of documents to a given search query. It is based on the probabilistic retrieval framework developed in the 1970s and 1980s by Stephen Robertson, Karen Sp\u00e4rck Jones, and others."
+      ],
+      "metrics": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.8894,
+        "context_precision": 1.0,
+        "context_recall": 1.0,
+        "citation_precision": 0.0,
+        "citation_coverage": 0.0,
+        "unsupported_claim_rate": 0.0
+      },
+      "generation_latency_ms": 7643
+    },
+    {
+      "query_id": "rag-eval-005",
+      "question": "What is Reciprocal Rank Fusion (RRF)?",
+      "ground_truth": "Reciprocal Rank Fusion (RRF) is a rank fusion method that combines results from multiple retrieval systems by assigning scores based on the reciprocal of each result's rank. The formula is 1/(k + rank), where k is a constant (typically 60), and scores from multiple systems are summed to produce a fused ranking.",
+      "answer": "Reciprocal Rank Fusion (RRF) is a method for combining the results of multiple search engines. It assigns each document a score based on its rank in each individual result list, using the formula 1/(k + rank), where k is a constant typically set to 60.",
+      "contexts": [
+        "Reciprocal Rank Fusion (RRF) is a method for combining the results of multiple search engines. It assigns each document a score based on its rank in each individual result list, using the formula 1/(k + rank), where k is a constant typically set to 60."
+      ],
+      "metrics": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.8104,
+        "context_precision": 1.0,
+        "context_recall": 1.0,
+        "citation_precision": 0.0,
+        "citation_coverage": 0.0,
+        "unsupported_claim_rate": 0.0
+      },
+      "generation_latency_ms": 14658
+    },
+    {
+      "query_id": "rag-eval-006",
+      "question": "What is a vector database?",
+      "ground_truth": "A vector database is a type of database that stores data as high-dimensional vectors (embeddings) and enables similarity search by comparing vector representations using distance metrics like cosine similarity or Euclidean distance. It is commonly used for storing embeddings from machine learning models for semantic search.",
+      "answer": "A vector database is a type of database that stores data as high-dimensional vectors (embeddings), which are numerical representations of data such as text, images, or audio.",
+      "contexts": [
+        "A vector database is a type of database that stores data as high-dimensional vectors (embeddings), which are numerical representations of data such as text, images, or audio. Vector databases enable similarity search by comparing vector representations using distance metrics like cosine similarity."
+      ],
+      "metrics": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.9076,
+        "context_precision": 1.0,
+        "context_recall": 1.0,
+        "citation_precision": 0.0,
+        "citation_coverage": 0.0,
+        "unsupported_claim_rate": 0.0
+      },
+      "generation_latency_ms": 9409
+    },
+    {
+      "query_id": "rag-eval-007",
+      "question": "What is cosine similarity?",
+      "ground_truth": "Cosine similarity is a measure of similarity between two non-zero vectors in an inner product space. It measures the cosine of the angle between two vectors, ranging from -1 (completely opposite) to 1 (identical), with 0 indicating orthogonality. It is commonly used in information retrieval to measure document similarity.",
+      "answer": "Cosine similarity is a measure of similarity between two non-zero vectors in an inner product space that measures the cosine of the angle between them. Its value ranges from -1 to 1, where 1 means the vectors point in the same direction, 0 means they are orthogonal, and -1 means they point in opposite directions.",
+      "contexts": [
+        "Cosine similarity is a measure of similarity between two non-zero vectors in an inner product space that measures the cosine of the angle between them. Its value ranges from -1 to 1, where 1 means the vectors point in the same direction, 0 means they are orthogonal, and -1 means they point in opposite directions."
+      ],
+      "metrics": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.8376,
+        "context_precision": 1.0,
+        "context_recall": 0.6667,
+        "citation_precision": 0.0,
+        "citation_coverage": 0.0,
+        "unsupported_claim_rate": 0.0
+      },
+      "generation_latency_ms": 17095
+    },
+    {
+      "query_id": "rag-eval-008",
+      "question": "What is sentence-transformers?",
+      "ground_truth": "sentence-transformers is a Python framework for state-of-the-art sentence and text embeddings. It provides easy-to-use methods to compute sentence embeddings that can be used for tasks like semantic textual similarity, semantic search, and paragraph embeddings.",
+      "answer": "sentence-transformers is a Python framework for state-of-the-art sentence, text and image embeddings.",
+      "contexts": [
+        "sentence-transformers is a Python framework for state-of-the-art sentence, text and image embeddings. The initial publication was in August 2019. The framework allows you to compute sentence / text embeddings for more than 100 languages."
+      ],
+      "metrics": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.6704,
+        "context_precision": 1.0,
+        "context_recall": 1.0,
+        "citation_precision": 0.0,
+        "citation_coverage": 0.0,
+        "unsupported_claim_rate": 0.0
+      },
+      "generation_latency_ms": 7480
+    },
+    {
+      "query_id": "rip-eval-009",
+      "question": "How does logistic regression work for binary classification?",
+      "ground_truth": "Logistic regression is a statistical method for binary classification that uses the logistic sigmoid function to model the probability of an input belonging to a particular class. It outputs values between 0 and 1, which can be interpreted as probabilities.",
+      "answer": "Logistic regression uses the logistic function to map predictions to probabilities between 0 and 1 for binary classification tasks.",
+      "contexts": [
+        "Logistic regression uses the logistic function to map predictions to probabilities between 0 and 1 for binary classification tasks."
+      ],
+      "metrics": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.7652,
+        "context_precision": 1.0,
+        "context_recall": 1.0,
+        "citation_precision": 0.0,
+        "citation_coverage": 0.0,
+        "unsupported_claim_rate": 0.0
+      },
+      "generation_latency_ms": 7441
+    },
+    {
+      "query_id": "rip-eval-010",
+      "question": "What is the difference between supervised and unsupervised learning?",
+      "ground_truth": "Supervised learning uses labeled training data to learn a mapping from inputs to outputs, while unsupervised learning finds hidden patterns in unlabeled data without predefined output labels.",
+      "answer": "Supervised learning requires labeled examples, while unsupervised learning works with unlabeled data to discover structure.",
+      "contexts": [
+        "Supervised learning requires labeled examples, unsupervised learning works with unlabeled data to discover structure."
+      ],
+      "metrics": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.7793,
+        "context_precision": 1.0,
+        "context_recall": 1.0,
+        "citation_precision": 0.0,
+        "citation_coverage": 0.0,
+        "unsupported_claim_rate": 0.0
+      },
+      "generation_latency_ms": 6993
+    },
+    {
+      "query_id": "rip-eval-011",
+      "question": "What is overfitting in machine learning and how to prevent it?",
+      "ground_truth": "Overfitting occurs when a model learns the training data too well, including noise, and fails to generalize to new data. Prevention techniques include cross-validation, regularization, early stopping, and using more training data.",
+      "answer": "Overfitting happens when a model memorizes training data instead of learning patterns. Cross-validation and regularization help prevent it.",
+      "contexts": [
+        "Overfitting happens when a model memorizes training data instead of learning patterns. Cross-validation and regularization help prevent it."
+      ],
+      "metrics": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.7659,
+        "context_precision": 1.0,
+        "context_recall": 0.5,
+        "citation_precision": 0.0,
+        "citation_coverage": 0.0,
+        "unsupported_claim_rate": 0.0
+      },
+      "generation_latency_ms": 7635
+    },
+    {
+      "query_id": "rip-eval-012",
+      "question": "What is precision and recall in classification evaluation?",
+      "ground_truth": "Precision is the fraction of positive predictions that are correct (TP/(TP+FP)). Recall is the fraction of actual positives that were identified (TP/(TP+FN)). There is often a trade-off between them.",
+      "answer": "Precision measures positive prediction accuracy, and recall measures how many actual positives were found.",
+      "contexts": [
+        "Precision measures positive prediction accuracy, recall measures how many actual positives were found."
+      ],
+      "metrics": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.6812,
+        "context_precision": 1.0,
+        "context_recall": 0.6667,
+        "citation_precision": 0.0,
+        "citation_coverage": 0.0,
+        "unsupported_claim_rate": 0.0
+      },
+      "generation_latency_ms": 6071
+    },
+    {
+      "query_id": "rip-eval-013",
+      "question": "How does k-means clustering algorithm work?",
+      "ground_truth": "K-means clustering partitions data into k clusters by iteratively assigning points to the nearest cluster centroid and recomputing centroids until convergence. It requires specifying k in advance.",
+      "answer": "K-means is an unsupervised clustering algorithm that groups data into k clusters based on similarity to centroids.",
+      "contexts": [
+        "K-means is an unsupervised clustering algorithm that groups data into k clusters based on similarity to centroids."
+      ],
+      "metrics": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.7936,
+        "context_precision": 1.0,
+        "context_recall": 0.5,
+        "citation_precision": 0.0,
+        "citation_coverage": 0.0,
+        "unsupported_claim_rate": 0.0
+      },
+      "generation_latency_ms": 6952
+    },
+    {
+      "query_id": "rip-eval-014",
+      "question": "What is PCA and when is it used?",
+      "ground_truth": "Principal Component Analysis (PCA) is a dimensionality reduction technique that finds orthogonal components capturing maximum variance in data. It is used for visualization, noise reduction, and feature extraction before classification.",
+      "answer": "PCA is a method that reduces dimensionality by projecting data onto principal components that capture maximum variance. It is used when reducing dimensionality.",
+      "contexts": [
+        "PCA reduces dimensionality by projecting data onto principal components that capture maximum variance."
+      ],
+      "metrics": {
+        "faithfulness": 0.5,
+        "answer_relevancy": 0.7434,
+        "context_precision": 1.0,
+        "context_recall": 0.5,
+        "citation_precision": 0.0,
+        "citation_coverage": 0.0,
+        "unsupported_claim_rate": 0.5
+      },
+      "generation_latency_ms": 7765
+    },
+    {
+      "query_id": "rip-eval-015",
+      "question": "What is cross-validation and why is it important?",
+      "ground_truth": "Cross-validation is a resampling technique that partitions data into training and validation folds multiple times to estimate model performance more reliably and reduce overfitting risk.",
+      "answer": "Cross-validation evaluates model performance by training and validating on different data splits multiple times. It is important because it does this.",
+      "contexts": [
+        "Cross-validation evaluates model performance by training and validating on different data splits multiple times."
+      ],
+      "metrics": {
+        "faithfulness": 0.5,
+        "answer_relevancy": 0.7335,
+        "context_precision": 1.0,
+        "context_recall": 1.0,
+        "citation_precision": 0.0,
+        "citation_coverage": 0.0,
+        "unsupported_claim_rate": 0.5
+      },
+      "generation_latency_ms": 7892
+    },
+    {
+      "query_id": "rip-eval-016",
+      "question": "What is the bias-variance tradeoff?",
+      "ground_truth": "The bias-variance tradeoff describes the tension between model simplicity (high bias, low variance) and model complexity (low bias, high variance). Good models balance both to minimize total error.",
+      "answer": "The bias-variance tradeoff balances model simplicity against complexity to minimize generalization error.",
+      "contexts": [
+        "Bias-variance tradeoff balances model simplicity against complexity to minimize generalization error."
+      ],
+      "metrics": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.7117,
+        "context_precision": 1.0,
+        "context_recall": 1.0,
+        "citation_precision": 0.0,
+        "citation_coverage": 0.0,
+        "unsupported_claim_rate": 0.0
+      },
+      "generation_latency_ms": 6054
+    },
+    {
+      "query_id": "rip-eval-017",
+      "question": "What is a decision tree in machine learning?",
+      "ground_truth": "A decision tree is a flowchart-like structure where internal nodes represent feature tests, branches represent outcomes, and leaves represent class labels or values. It is used for both classification and regression.",
+      "answer": "According to the provided context, a decision tree uses feature-based splitting to create a flowchart-like model for classification or regression.",
+      "contexts": [
+        "Decision trees use feature-based splitting to create a flowchart-like model for classification or regression."
+      ],
+      "metrics": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.6901,
+        "context_precision": 1.0,
+        "context_recall": 0.5,
+        "citation_precision": 0.0,
+        "citation_coverage": 0.0,
+        "unsupported_claim_rate": 0.0
+      },
+      "generation_latency_ms": 7922
+    },
+    {
+      "query_id": "rip-eval-018",
+      "question": "What is gradient descent and how does it optimize models?",
+      "ground_truth": "Gradient descent is an optimization algorithm that iteratively adjusts model parameters in the direction of steepest descent of the loss function to minimize error. Learning rate controls step size.",
+      "answer": "Gradient descent minimizes loss by updating parameters in the direction opposite to the gradient.",
+      "contexts": [
+        "Gradient descent minimizes loss by updating parameters in the direction opposite to the gradient."
+      ],
+      "metrics": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.6573,
+        "context_precision": 1.0,
+        "context_recall": 0.5,
+        "citation_precision": 0.0,
+        "citation_coverage": 0.0,
+        "unsupported_claim_rate": 0.0
+      },
+      "generation_latency_ms": 5991
+    },
+    {
+      "query_id": "rip-eval-019",
+      "question": "What is a confusion matrix in classification?",
+      "ground_truth": "A confusion matrix is a table showing true positives, false positives, true negatives, and false negatives. It provides a detailed breakdown of classification performance beyond simple accuracy.",
+      "answer": "According to the provided context, a confusion matrix shows true/false positive/negative counts for detailed classification evaluation.",
+      "contexts": [
+        "Confusion matrices show true/false positive/negative counts for detailed classification evaluation."
+      ],
+      "metrics": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.7694,
+        "context_precision": 1.0,
+        "context_recall": 0.5,
+        "citation_precision": 0.0,
+        "citation_coverage": 0.0,
+        "unsupported_claim_rate": 0.0
+      },
+      "generation_latency_ms": 7258
+    },
+    {
+      "query_id": "rip-eval-020",
+      "question": "What is TF-IDF and how is it used in information retrieval?",
+      "ground_truth": "TF-IDF (Term Frequency-Inverse Document Frequency) is a numerical statistic that reflects how important a word is to a document in a collection. It weights frequent terms in a document down by their frequency across all documents.",
+      "answer": "TF-IDF weights terms by their frequency in a document relative to their frequency across the document collection.",
+      "contexts": [
+        "TF-IDF weights terms by their frequency in a document relative to their frequency across the document collection."
+      ],
+      "metrics": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.7206,
+        "context_precision": 1.0,
+        "context_recall": 1.0,
+        "citation_precision": 0.0,
+        "citation_coverage": 0.0,
+        "unsupported_claim_rate": 0.0
+      },
+      "generation_latency_ms": 7107
+    }
+  ]
+}
