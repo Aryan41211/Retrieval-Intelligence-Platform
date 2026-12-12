@@ -13,6 +13,7 @@ from backend.retrieval.exceptions import (
 from backend.retrieval.fusion.rrf_fusion import RRFFuser
 from backend.retrieval.fusion.weighted_fusion import WeightedFuser
 from backend.retrieval.query_expansion.query_expander import QueryExpander
+from backend.retrieval.retrieval_cache import RetrievalCache
 from backend.retrieval.rerank.cross_encoder_reranker import CrossEncoderReranker
 from backend.retrieval.retrieval_engine import RetrievalEngine
 from backend.retrieval.retrieval_metadata import RetrievalMetadata
@@ -44,6 +45,7 @@ class IntelligentRetrievalPipeline:
         query_expander: QueryExpander,
         topk_selector: DynamicTopKSelector,
         analytics: RetrievalAnalytics | None = None,
+        cache: RetrievalCache | None = None,
     ):
         self._dense_engine = dense_engine
         self._bm25_retriever = bm25_retriever
@@ -52,6 +54,7 @@ class IntelligentRetrievalPipeline:
         self._query_expander = query_expander
         self._topk_selector = topk_selector
         self._analytics = analytics or RetrievalAnalytics()
+        self._cache = cache or RetrievalCache()
 
     def run(
         self, request: RetrievalRequest
@@ -74,6 +77,61 @@ class IntelligentRetrievalPipeline:
 
         expanded_query_text = query_text
         query_expand_meta: dict[str, Any] = {}
+
+        # Cache lookup: serve repeated identical queries without re-computing
+        # embedding, fusion and reranking.
+        cache_hit = False
+        if query_text and query_text.strip():
+            try:
+                cache_key = RetrievalCache.make_key(
+                    query_text,
+                    int(request.top_k),
+                    request.filters.model_dump() if request.filters is not None else None,
+                )
+                cached = self._cache.get(cache_key)
+                if cached is not None:
+                    cached_results, cached_metadata = cached
+                    cache_hit = True
+                    # Build a lightweight metadata envelope for the cached result.
+                    total_latency_ms = int((time.perf_counter() - t0_total) * 1000)
+                    cached_metadata = dict(cached_metadata or {})
+                    cached_metadata["cache_hit"] = True
+                    cached_metadata["retrieval_latency_ms"] = total_latency_ms
+                    cached_metadata["cached"] = True
+                    logger.info(
+                        json.dumps(
+                            {
+                                "event": "intelligent_retrieval.cache_hit",
+                                "correlation_id": correlation_id,
+                                "retrieved_chunks": len(cached_results),
+                                "latency_ms": total_latency_ms,
+                            }
+                        )
+                    )
+                    retrieval_timestamp = request.retrieval_timestamp or datetime.now(UTC)
+                    metadata = RetrievalMetadata(
+                        retrieval_latency_ms=total_latency_ms,
+                        total_candidates=len(cached_results),
+                        retrieved_chunks=len(cached_results),
+                        similarity_threshold=request.similarity_threshold,
+                        retrieval_timestamp=retrieval_timestamp,
+                    )
+                    metadata.extra = {
+                        "cache_hit": True,
+                        "cached": True,
+                        "cached_metadata": cached_metadata,
+                    }
+                    return cached_results, metadata
+            except Exception as e:  # cache failure is non-fatal
+                logger.warning(
+                    json.dumps(
+                        {
+                            "event": "intelligent_retrieval.cache_lookup_failed",
+                            "correlation_id": correlation_id,
+                            "error": str(e),
+                        }
+                    )
+                )
         if query_text:
             try:
                 t_exp = time.perf_counter()
@@ -247,6 +305,26 @@ class IntelligentRetrievalPipeline:
                 }
             )
         )
+
+        # Store freshly computed result in the cache (non-failing).
+        if query_text and query_text.strip():
+            try:
+                cache_key = RetrievalCache.make_key(
+                    query_text,
+                    int(request.top_k),
+                    request.filters.model_dump() if request.filters is not None else None,
+                )
+                self._cache.set(cache_key, final_results, metadata.model_dump())
+            except Exception as e:  # cache write failure is non-fatal
+                logger.warning(
+                    json.dumps(
+                        {
+                            "event": "intelligent_retrieval.cache_write_failed",
+                            "correlation_id": correlation_id,
+                            "error": str(e),
+                        }
+                    )
+                )
 
         return final_results, metadata
 
