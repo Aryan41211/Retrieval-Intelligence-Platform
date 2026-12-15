@@ -215,6 +215,17 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
 
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
         client = resolve_client_ip(request)
+
+        # Health endpoints must always respond: load balancers and monitoring
+        # depend on them. Exempt them from rate limiting so a burst of other
+        # traffic cannot prevent health checks from succeeding.
+        if request.url.path in (
+            "/api/v1/health/live",
+            "/api/v1/health/ready",
+            "/api/v1/health",
+        ):
+            return await call_next(request)
+
         if self._is_auth_path(request.url.path):
             scope, rate, burst = "auth", self._auth_rate, self._auth_burst
         else:
