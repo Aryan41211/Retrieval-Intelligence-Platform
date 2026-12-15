@@ -81,10 +81,10 @@ class APISettings(BaseSettings):
 
     # --- Rate limiting ---------------------------------------------------------
     rate_limit_per_minute: int = Field(
-        default=120, ge=1, description="Sustained requests allowed per client IP per minute."
+        default=600, ge=1, description="Sustained requests allowed per client IP per minute."
     )
     rate_limit_burst: int = Field(
-        default=20, ge=1, description="Burst capacity above the sustained rate per client IP."
+        default=60, ge=1, description="Burst capacity above the sustained rate per client IP."
     )
     rate_limit_enabled: bool = Field(
         default=True, description="Enable the in-memory per-IP rate limiter. Disable in tests."
