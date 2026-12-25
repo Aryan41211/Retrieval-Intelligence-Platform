@@ -26,6 +26,7 @@ from backend.data.models.chunk import Chunk
 from backend.data.models.embedding import (
     Embedding,
     EmbeddingBatchResult,
+    EmbeddingModelInfo,
     EmbeddingResult,
 )
 from backend.enterprise.models import User
@@ -39,6 +40,16 @@ class FakeEmbeddingProvider:
     """Offline embedding provider used to avoid loading sentence-transformers."""
 
     dimension = DIM
+
+    @property
+    def model_info(self) -> EmbeddingModelInfo:
+        return EmbeddingModelInfo(name="fake", version="1.0.0", dimension=DIM)
+
+    def get_device(self) -> str:
+        return "cpu"
+
+    def get_batch_size(self) -> int:
+        return 32
 
     def embed_text(self, text: str) -> Embedding:
         return Embedding(

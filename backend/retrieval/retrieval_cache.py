@@ -26,7 +26,7 @@ import hashlib
 import json
 import threading
 import time
-from typing import Any, Optional, Tuple
+from typing import Any, Callable, Optional, Tuple
 
 from backend.retrieval.retrieval_result import RetrievalChunkResult
 
@@ -49,11 +49,34 @@ class RetrievalCacheEntry:
 
 
 class RetrievalCache:
-    """Bounded, TTL-bounded, thread-safe in-memory retrieval cache."""
+    """Bounded, TTL-bounded, thread-safe in-memory retrieval cache.
 
-    def __init__(self, *, max_size: int = 1000, ttl_seconds: float = 300.0):
+    Cache contract:
+    - Keys are stable SHA256 digests of (query_text.strip(), top_k, filters).
+    - Time source is injectable via ``time_func`` (defaults to ``time.time``).
+      Production uses wall clock; tests supply a deterministic fake.
+    - TTL is checked on every ``get`` and ``set``. An entry expires when
+      ``now - cached_at > ttl_seconds`` — exactly at the boundary it is
+      still valid (strict greater-than).
+    - Reads do NOT extend TTL: ``cached_at`` is not refreshed on a hit.
+    - LRU eviction removes the least-recently-used entry when at capacity.
+      ``get`` moves a key to MRU position; ``set`` on an existing key also
+      refreshes it to MRU with a fresh timestamp.
+    - No explicit invalidation: entries leave only via expiry or LRU eviction.
+    - ``get`` returns shallow copies of results/metadata so callers cannot
+      mutate cached state.
+    """
+
+    def __init__(
+        self,
+        *,
+        max_size: int = 1000,
+        ttl_seconds: float = 300.0,
+        time_func: Callable[[], float] | None = None,
+    ):
         self._max_size = int(max_size)
         self._ttl_seconds = float(ttl_seconds)
+        self._time = time_func or time.time
         self._store: dict[str, Tuple[float, RetrievalCacheEntry]] = {}
         self._order: list[str] = []  # insertion order for LRU eviction
         self._lock = threading.RLock()
@@ -76,7 +99,7 @@ class RetrievalCache:
         return hashlib.sha256(blob).hexdigest()
 
     def _evict_expired(self) -> None:
-        now = time.time()
+        now = self._time()
         expired = [k for k, (ts, _) in self._store.items() if now - ts > self._ttl_seconds]
         for k in expired:
             self._remove(k)
@@ -97,7 +120,7 @@ class RetrievalCache:
                 self._misses += 1
                 return None
             ts, cached = entry
-            if time.time() - ts > self._ttl_seconds:
+            if self._time() - ts > self._ttl_seconds:
                 self._remove(key)
                 self._misses += 1
                 return None
@@ -122,7 +145,7 @@ class RetrievalCache:
             self._evict_expired()
             if key in self._store:
                 # Refresh existing entry.
-                self._store[key] = (time.time(), RetrievalCacheEntry(results, metadata))
+                self._store[key] = (self._time(), RetrievalCacheEntry(results, metadata))
                 self._order.remove(key)
                 self._order.append(key)
                 return
@@ -131,7 +154,7 @@ class RetrievalCache:
                 oldest = self._order.pop(0)
                 self._remove(oldest)
             entry = RetrievalCacheEntry(results, metadata)
-            self._store[key] = (time.time(), entry)
+            self._store[key] = (self._time(), entry)
             self._order.append(key)
 
     def stats(self) -> dict[str, Any]:
