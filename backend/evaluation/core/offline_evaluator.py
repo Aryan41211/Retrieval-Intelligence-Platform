@@ -202,26 +202,32 @@ def compute_citation_precision(citations: list[dict[str, Any]], contexts: list[s
 
 def compute_citation_coverage(answer: str, citations: list[dict[str, Any]]) -> float:
     """
-    Citation Coverage: fraction of answer sentences that have at least one citation.
+    Citation Coverage: fraction of answer sentences that cite an available source.
     
-    Simple heuristic: each answer sentence is checked for nearby citation
-    markers (e.g., [1], [2], or citation indices).
+    Each sentence is checked independently for citation markers (e.g., [1],
+    [2]). A sentence is covered when at least one of its markers resolves to
+    a doc_index present in the citations list. Repeated markers in the same
+    sentence count once; markers in one sentence never cover another
+    sentence.
     
-    Returns: fraction of sentences with citation coverage (0.0 to 1.0).
+    Returns: fraction of sentences with valid citation coverage (0.0 to 1.0).
     """
     if not citations:
         return 0.0
     sentences = _split_sentences(answer)
     if not sentences:
         return 0.0
-    # Count citation markers in the answer
-    citation_markers = set(re.findall(r"\[(\d+)\]", answer))
-    cited_indices = {int(m) for m in citation_markers}
-    available_citation_ids = {c.get("doc_index") for c in citations if c.get("doc_index") is not None}
+    available_citation_ids = {
+        c.get("doc_index")
+        for c in citations
+        if c.get("doc_index") is not None
+    }
     
     covered = 0
-    for i, sentence in enumerate(sentences, start=1):
-        if i in cited_indices or i in available_citation_ids:
+    for sentence in sentences:
+        markers = re.findall(r"\[(\d+)\]", sentence)
+        sentence_citation_ids = {int(m) for m in markers}
+        if sentence_citation_ids & available_citation_ids:
             covered += 1
     return covered / len(sentences)
 
