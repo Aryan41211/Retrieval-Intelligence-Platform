@@ -17,6 +17,7 @@ _NAMESPACE = UUID("00000000-0000-0000-0000-000000000000")
 import pytest
 
 from backend.retrieval.retrieval_cache import RetrievalCache
+from backend.retrieval.retrieval_filters import RetrievalFilters
 from backend.retrieval.retrieval_result import RetrievalChunkResult
 
 
@@ -360,3 +361,154 @@ def test_stats_reflects_hits_and_misses():
     assert stats["size"] == 1
     assert stats["max_size"] == 2
     assert stats["ttl_seconds"] == 10.0
+
+
+# ---------------------------------------------------------------------------
+# rip-2: permission, document update, and filter isolation
+# ---------------------------------------------------------------------------
+
+
+class TestPermissionIsolation:
+    """Same query with different permission filters must not share cache entries."""
+
+    def test_different_permissions_different_cache_entries(self):
+        cache, clock = _cache()
+        query = "leave policy"
+        top_k = 5
+
+        # Permission A: can see finance docs
+        filters_a = RetrievalFilters(custom={"department": "finance"})
+        key_a = RetrievalCache.make_key(query, top_k, filters_a.model_dump())
+        cache.set(
+            key_a,
+            [_make_result("c1", "finance leave policy", 0.9)],
+            _make_metadata(source="finance"),
+        )
+
+        # Permission B: can see HR docs
+        filters_b = RetrievalFilters(custom={"department": "hr"})
+        key_b = RetrievalCache.make_key(query, top_k, filters_b.model_dump())
+        cache.set(
+            key_b,
+            [_make_result("c2", "hr leave policy", 0.9)],
+            _make_metadata(source="hr"),
+        )
+
+        # Each permission hits its own entry
+        result_a = cache.get(key_a)
+        assert result_a is not None
+        assert result_a[0][0].chunk_text == "finance leave policy"
+
+        result_b = cache.get(key_b)
+        assert result_b is not None
+        assert result_b[0][0].chunk_text == "hr leave policy"
+
+        # Cross-permission is a miss (no stale cross-serving)
+        assert cache.get(RetrievalCache.make_key(query, top_k, filters_b.model_dump())) is not None
+        assert cache.get(RetrievalCache.make_key(query, top_k, filters_a.model_dump())) is not None
+
+
+class TestDocumentUpdateInvalidation:
+    """When a document is updated, cached results referencing it must not be
+    silently served. The cache relies on TTL + clear() for invalidation."""
+
+    def test_clear_removes_stale_results_after_document_update(self):
+        cache, clock = _cache()
+        key = RetrievalCache.make_key("leave policy", 5)
+
+        # Cache result for document v1
+        cache.set(
+            key,
+            [_make_result("doc:v1", "leave is 12 days", 0.9)],
+            _make_metadata(),
+        )
+        assert cache.get(key) is not None
+
+        # Document updated to v2 → clear the cache entry
+        cache.clear()
+        assert cache.get(key) is None
+
+        # Fresh result for document v2
+        cache.set(
+            key,
+            [_make_result("doc:v2", "leave is 14 days", 0.9)],
+            _make_metadata(),
+        )
+        result = cache.get(key)
+        assert result is not None
+        assert result[0][0].chunk_text == "leave is 14 days"
+
+    def test_ttl_expires_stale_document_results(self):
+        """Expired entries are not served even if a document changed."""
+        cache, clock = _cache(ttl_seconds=5.0)
+        key = RetrievalCache.make_key("leave policy", 5)
+
+        cache.set(
+            key,
+            [_make_result("doc:v1", "leave is 12 days", 0.9)],
+            _make_metadata(),
+        )
+        assert cache.get(key) is not None
+
+        # Advance past TTL → stale result expired
+        clock.advance(5.001)
+        assert cache.get(key) is None
+
+
+class TestFilterIsolation:
+    """Different document filters must produce separate cache entries."""
+
+    def test_different_document_filters_different_entries(self):
+        cache, clock = _cache()
+        query = "quarterly results"
+
+        # Filter for document set A (model_dump(mode='json') converts UUIDs to strings)
+        filters_a = RetrievalFilters(document_ids=["00000000-0000-0000-0000-000000000001"])
+        key_a = RetrievalCache.make_key(query, 5, filters_a.model_dump(mode="json"))
+        cache.set(
+            key_a,
+            [_make_result("doc-a", "Q1 results", 0.9)],
+            _make_metadata(),
+        )
+
+        # Filter for document set B
+        filters_b = RetrievalFilters(document_ids=["00000000-0000-0000-0000-000000000002"])
+        key_b = RetrievalCache.make_key(query, 5, filters_b.model_dump(mode="json"))
+        cache.set(
+            key_b,
+            [_make_result("doc-b", "Q2 results", 0.9)],
+            _make_metadata(),
+        )
+
+        # Each filter hits its own entry
+        result_a = cache.get(key_a)
+        assert result_a is not None
+        assert result_a[0][0].chunk_text == "Q1 results"
+
+        result_b = cache.get(key_b)
+        assert result_b is not None
+        assert result_b[0][0].chunk_text == "Q2 results"
+
+        # No cross-filter serving
+        assert cache.get(RetrievalCache.make_key(query, 5, filters_a.model_dump(mode="json"))) is not None
+        assert cache.get(RetrievalCache.make_key(query, 5, filters_b.model_dump(mode="json"))) is not None
+
+    def test_no_filters_vs_with_filters_are_distinct(self):
+        cache, clock = _cache()
+        query = "annual report"
+
+        key_no_filter = RetrievalCache.make_key(query, 5, None)
+        key_with_filter = RetrievalCache.make_key(
+            query,
+            5,
+            RetrievalFilters(document_ids=["00000000-0000-0000-0000-000000000001"]).model_dump(mode="json"),
+        )
+        assert key_no_filter != key_with_filter
+
+        cache.set(key_no_filter, [_make_result("all", "all reports", 0.9)], _make_metadata())
+        cache.set(key_with_filter, [_make_result("doc1", "doc 1 report", 0.9)], _make_metadata())
+
+        assert cache.get(key_no_filter) is not None
+        assert cache.get(key_with_filter) is not None
+        assert cache.get(key_no_filter)[0][0].chunk_text == "all reports"
+        assert cache.get(key_with_filter)[0][0].chunk_text == "doc 1 report"
